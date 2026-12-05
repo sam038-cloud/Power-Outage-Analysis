@@ -80,41 +80,6 @@ I predict OUTAGE.DURATION which makes this a regression problem. I model the log
 
 The baseline is a linear regression pipeline that predicts the log of outage duration. It uses two features and both are nominal. CAUSE.CATEGORY and MONTH are one hot encoded with OneHotEncoder inside a ColumnTransformer. There are 0 quantitative and 0 ordinal features. On the held out test set the RMSE is about 2.08 and R squared is about 0.33 against 0.42 on the training data. I do not consider this model good since it explains only about a third of the variation and shows some overfitting.
 
-## Final Model
-
-The final model is a random forest regressor in a single sklearn Pipeline. I added CLIMATE.REGION and NERC.REGION as one hot features and start hour and urban population density and the climate anomaly level as numeric features with median imputation. I engineered two new features. The first is an is_summer flag for June to August since summer brings more storms and heat stress. The second is an is_night flag for outages starting between 10PM and 6AM since nighttime outages may take longer to notice and repair. I chose a random forest because duration likely depends on cause and region in nonlinear ways that a linear model cannot capture.
-
-I tuned n_estimators over 100 and 200 and max_depth over 5 and 10 and 20 and None and min_samples_leaf over 1 and 5 and 10 using 5 fold GridSearchCV. The best settings were 200 trees and max depth 10 and min samples leaf 1. On the same test set as the baseline the RMSE improved from about 2.08 to 1.95 and R squared improved from about 0.33 to 0.41.
-
-## Fairness Analysis
-
-Group X is severe weather outages and group Y is all other outages. The metric is RMSE of the final model on the test set. Null: the model is fair and its RMSE is the same for both groups and any difference is due to chance. Alternative: the RMSE is higher for severe weather outages. The test statistic is RMSE for severe weather minus RMSE for other outages. I used a permutation test with 5000 shuffles at a 0.05 significance level. The observed gap was about negative 0.71 and the p value was near 1 so I fail to reject the null. There is no evidence that the model performs worse for severe weather outages and it appears to predict them better. The test set had 174 severe weather outages and 176 others.
-
-<iframe src="assets/fairness.html" width="800" height="600" frameborder="0"></iframe># Why Do Some Power Outages Last So Long?
-Sal Martinez
-
-
-
-I believe CUSTOMERS.AFFECTED is likely NMAR. Utilities may leave it blank when the number is unknown or the outage was too small to count so the missingness may depend on the value itself. Data on utility reporting rules would help explain the missingness and could make it MAR.
-
-About 28 percent of CUSTOMERS.AFFECTED values are missing. I ran permutation tests to see what the missingness depends on. For CAUSE.CATEGORY I used the total variation distance and got a p value near 0 so the missingness depends on cause. Only about 6 percent of severe weather outages are missing against about 87 percent of fuel supply emergencies. For START.HOUR I used the absolute difference in mean start hour and got a p value of about 0.1 which is above 0.05 so I fail to reject that the missingness is independent of start hour.
-
-<iframe src="assets/missingness.html" width="800" height="600" frameborder="0"></iframe>
-
-## Hypothesis Testing
-
-Hypothesis 1. Null: severe weather outages and all other outages have the same mean duration and any difference is due to chance. Alternative: severe weather outages last longer on average. Test statistic: mean duration of severe weather outages minus mean duration of other outages. I chose a difference in means because the question is about average duration. I used a permutation test with 5000 shuffles at a 0.05 significance level. The observed difference was about 2400 minutes and the p value was near 0 so I reject the null. The data are consistent with severe weather outages lasting longer than other outages.
-
-<iframe src="assets/hypothesis.html" width="800" height="600" frameborder="0"></iframe>
-
-Hypothesis 2. Null: summer outages from June to August and outages in other months have the same mean duration. Alternative: summer outages last longer on average. I used the same test statistic and method. The observed difference was about negative 727 minutes and the p value was about 0.99 so I fail to reject the null. The data do not support summer outages lasting longer.
-
-## Framing a Prediction Problem
-
-Since I am predicting on OUTAGE.DURATION this is a regression problem. I model the log of duration since the raw values were heavily right skewed, then evaluate with RMSE on the log scale to penalize large misses and its in the same units as the targe. I also report R squared, and only use features known when an outage begins so things like cause, month, region and start hour. Naturally CUSTOMERS.AFFECTED is excluded since it is not known at the start.
-
-## Baseline Model
-My baseline is a linear regression pipeline that predicts the log of outage duration using two nominal features. CAUSE.CATEGORY and MONTH are hot encoded inside a ColumnTransformer, there are no quantitative or ordinal features as well. On the held out test set the RMSE is about 2.08 and R squared is about .33 but .42 on the training data. I do not consider this model good since it only explain about a third of the variation and shows signs of overfitting.
 
 ## Final Model
 
@@ -125,5 +90,6 @@ To improve my baseline model I added features known when an outage starts such a
 
 In this case Group X was severe weather outages and Group Y was all other outages, and the metric is RMSE of the final model on the test set. Our null would be that the model is fair and its RMSE is the same for both groups any difference can be attributed to chance. While the alternative is that the RMSE is higher for severe weather outages. The test statistic is RMSE for severe weather minus RMSE for other outages. Using a permutation test with 5000 shuffles and at a .05 significance level. The observed gap was about -.71 and the p value was near 1 so I fail to reject the null. There was no evidence that the model was performing worse for severe weather outages instead it seemed to predict them better. The test sets were very simlar in size as well having 174 weather outages and 176 other.
 
+<iframe src="assets/fairness.html" width="800" height="600" frameborder="0"></iframe># Why Do Some Power Outages Last So Long?
 
-<iframe src="assets/fairness.html" width="800" height="600" frameborder="0"></iframe>
+
