@@ -28,19 +28,19 @@ I read the Excel file using row 5 as the header and dropped the units row and th
 | 2012 | 6 | Minnesota | East North Central | severe weather | 2550 | 4 |
 | 2015 | 7 | Minnesota | East North Central | severe weather | 1740 | 2 |
 
-<iframe src="assets/duration-hist.html" width="800" height="600" frameborder="0"></iframe>
+<iframe src="duration-hist.html" width="800" height="600" frameborder="0"></iframe>
 
 Most of the outages were short but one long right tail outlier reached over 100000 minutes, also the vertical axis is on a log scale so rare super long outages are still visible.
 
-<iframe src="assets/outages-by-cause.html" width="800" height="600" frameborder="0"></iframe>
+<iframe src="outages-by-cause.html" width="800" height="600" frameborder="0"></iframe>
 
 Severe weather accounted for over half of the outages scoring a 741 out of 1398 outages and interestingly enough intentional attacks are next with 332. Other causes were the about the other third of the data. 
 
-<iframe src="assets/duration-by-cause.html" width="800" height="600" frameborder="0"></iframe>
+<iframe src="duration-by-cause.html" width="800" height="600" frameborder="0"></iframe>
 
 Duration varies a lot by cause. Severe weather and fuel supply emergencies tend to last far longer than intentional attacks and islanding events.
 
-<iframe src="assets/duration-by-region.html" width="800" height="600" frameborder="0"></iframe>
+<iframe src="duration-by-region.html" width="800" height="600" frameborder="0"></iframe>
 The severity varies by the regions climate this is shown with the East North Central region having the longest median of 3200 minutes, while the Southwest and West North Central regions had the shortest at under 100 minutes. Some regions so rarely had outages that their medians were less reliable as well.
 
 
@@ -68,7 +68,7 @@ About 28 percent of CUSTOMERS.AFFECTED values are missing. I ran permutation tes
 
 Hypothesis 1. Null: severe weather outages and all other outages have the same mean duration and any difference is due to chance. Alternative: severe weather outages last longer on average. Test statistic: mean duration of severe weather outages minus mean duration of other outages. I chose a difference in means because the question is about average duration. I used a permutation test with 5000 shuffles at a 0.05 significance level. The observed difference was about 2400 minutes and the p value was near 0 so I reject the null. The data are consistent with severe weather outages lasting longer than other outages.
 
-<iframe src="assets/hypothesis.html" width="800" height="600" frameborder="0"></iframe>
+<iframe src="hypothesis.html" width="800" height="600" frameborder="0"></iframe>
 
 Hypothesis 2. Null: summer outages from June to August and outages in other months have the same mean duration. Alternative: summer outages last longer on average. I used the same test statistic and method. The observed difference was about negative 727 minutes and the p value was about 0.99 so I fail to reject the null. The data do not support summer outages lasting longer.
 ## Framing a Prediction Problem
