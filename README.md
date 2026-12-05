@@ -89,6 +89,5 @@ To improve my baseline model I added features known when an outage starts such a
 
 In this case Group X was severe weather outages and Group Y was all other outages, and the metric is RMSE of the final model on the test set. Our null would be that the model is fair and its RMSE is the same for both groups any difference can be attributed to chance. While the alternative is that the RMSE is higher for severe weather outages. The test statistic is RMSE for severe weather minus RMSE for other outages. Using a permutation test with 5000 shuffles and at a .05 significance level. The observed gap was about -.71 and the p value was near 1 so I fail to reject the null. There was no evidence that the model was performing worse for severe weather outages instead it seemed to predict them better. The test sets were very simlar in size as well having 174 weather outages and 176 other.
 
-<iframe src="assets/fairness.html" width="800" height="600" frameborder="0"></iframe># Why Do Some Power Outages Last So Long?
 
 
