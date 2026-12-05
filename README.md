@@ -66,12 +66,11 @@ About 28 percent of CUSTOMERS.AFFECTED values are missing. I ran permutation tes
 
 ## Hypothesis Testing
 
-Hypothesis 1 was meant to test whether severe weather outages were lasting longer than other outages. While the null was that they would have the same mean duration and its alternative is that severe weather outages were lasting longer. I used a permutation test with 5000 shuffles at a .05 level significance and it gave the observed difference of about 2400 minutes, at a p value close to 0 so I reject the null. 
+Hypothesis 1. Null: severe weather outages and all other outages have the same mean duration and any difference is due to chance. Alternative: severe weather outages last longer on average. Test statistic: mean duration of severe weather outages minus mean duration of other outages. I chose a difference in means because the question is about average duration. I used a permutation test with 5000 shuffles at a 0.05 significance level. The observed difference was about 2400 minutes and the p value was near 0 so I reject the null. The data are consistent with severe weather outages lasting longer than other outages.
 
 <iframe src="assets/hypothesis.html" width="800" height="600" frameborder="0"></iframe>
 
-Hypothesis 2 was testing whether summer outages from June to August were lasting longer than the outages in other months. The null was that they had equal mean duration and the alternative were that summer outages were lasting longer on average. The observed difference was about negative 727 minutes with a p value of .987 so I failed to reject the null and the data did not support this second hypothesis.
-
+Hypothesis 2. Null: summer outages from June to August and outages in other months have the same mean duration. Alternative: summer outages last longer on average. I used the same test statistic and method. The observed difference was about negative 727 minutes and the p value was about 0.99 so I fail to reject the null. The data do not support summer outages lasting longer.
 ## Framing a Prediction Problem
 
 I predict OUTAGE.DURATION which makes this a regression problem. I model the log of duration since the raw values are heavily right skewed. I evaluate with RMSE on the log scale because it penalizes large misses and is in the same units as the target. I also report R squared. I only use features known when an outage begins such as cause and month and region and start hour. CUSTOMERS.AFFECTED is excluded since it is not known at the start of an outage.
