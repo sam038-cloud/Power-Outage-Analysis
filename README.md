@@ -93,62 +93,7 @@ Group X is severe weather outages and group Y is all other outages. The metric i
 <iframe src="assets/fairness.html" width="800" height="600" frameborder="0"></iframe># Why Do Some Power Outages Last So Long?
 Sal Martinez
 
-## Introduction
 
-Power outages disrupt homes and businesses and some last minutes while others last days. This project uses a dataset of major power outages in the United States with 1534 rows and 56 columns. The question I investigate is what factors are associated with how long a power outage lasts. Understanding this matters because utilities and customers can plan better when they know which kinds of outages tend to take longest to fix.
-
-The relevant columns are:
-
-- OUTAGE.DURATION: how long the outage lasted in minutes
-- CAUSE.CATEGORY: the broad cause such as severe weather or intentional attack
-- MONTH: the month the outage started
-- OUTAGE.START.TIME: the time of day the outage started
-- CLIMATE.REGION and NERC.REGION: the regions where the outage happened
-- POPDEN_URBAN: urban population density
-- ANOMALY.LEVEL: a climate anomaly index
-- CUSTOMERS.AFFECTED: the number of customers affected
-
-## Data Cleaning and Exploratory Data Analysis
-
-I read the Excel file using row 5 as the header and dropped the units row and the empty first column. I converted OUTAGE.DURATION to a number and dropped rows where it was missing or not positive since an outage must last more than zero minutes. That left 1398 rows. I also created a start hour column from OUTAGE.START.TIME and converted several columns to numbers so they could be used in tests and models.
-
-| YEAR | MONTH | U.S._STATE | CLIMATE.REGION | CAUSE.CATEGORY | OUTAGE.DURATION | START.HOUR |
-|-----:|------:|:-----------|:-------------------|:-------------------|----------------:|-----------:|
-| 2011 | 7 | Minnesota | East North Central | severe weather | 3060 | 17 |
-| 2014 | 5 | Minnesota | East North Central | intentional attack | 1 | 18 |
-| 2010 | 10 | Minnesota | East North Central | severe weather | 3000 | 20 |
-| 2012 | 6 | Minnesota | East North Central | severe weather | 2550 | 4 |
-| 2015 | 7 | Minnesota | East North Central | severe weather | 1740 | 2 |
-
-<iframe src="assets/duration-hist.html" width="800" height="600" frameborder="0"></iframe>
-
-Most outages are short but a long right tail reaches over 100000 minutes. The vertical axis is on a log scale so the rare very long outages stay visible.
-
-<iframe src="assets/outages-by-cause.html" width="800" height="600" frameborder="0"></iframe>
-
-Severe weather accounts for 741 of the 1398 outages and intentional attacks are next with 332. All other causes together are under a third of the data.
-
-<iframe src="assets/duration-by-cause.html" width="800" height="600" frameborder="0"></iframe>
-
-Duration varies a lot by cause. Severe weather and fuel supply emergencies tend to last far longer than intentional attacks and islanding events.
-
-<iframe src="assets/duration-by-region.html" width="800" height="600" frameborder="0"></iframe>
-
-Duration also varies by climate region. The East North Central region has the longest median at about 3200 minutes and the Southwest and West North Central regions have the shortest at under 100 minutes. Some regions have few outages so their medians are less reliable.
-
-| CAUSE.CATEGORY | count | mean | median |
-|:------------------------------|------:|--------:|--------:|
-| equipment failure | 54 | 1850.6 | 224 |
-| fuel supply emergency | 38 | 13484 | 3960 |
-| intentional attack | 332 | 521.9 | 92.5 |
-| islanding | 44 | 200.5 | 77.5 |
-| public appeal | 69 | 1468.4 | 455 |
-| severe weather | 741 | 3899.7 | 2464 |
-| system operability disruption | 120 | 747.1 | 222 |
-
-Severe weather is the most common cause with a mean near 3900 minutes. Fuel supply emergencies are rare with 38 outages but have the longest mean at about 13500 minutes.
-
-## Assessment of Missingness
 
 I believe CUSTOMERS.AFFECTED is likely NMAR. Utilities may leave it blank when the number is unknown or the outage was too small to count so the missingness may depend on the value itself. Data on utility reporting rules would help explain the missingness and could make it MAR.
 
@@ -176,9 +121,9 @@ My baseline is a linear regression pipeline that predicts the log of outage dura
 
 To improve my baseline model I added features known when an outage starts such as a climate region and start hour and a summer indicator. As well as a night indicator, NERC region, urban population density and climate anomaly level. Since summer comes with more storms and heat stress that can damage the grid, and nighttime outages that can take longer to notice and repair I added those two indicators to help the model. I switched to a random forest tuned with GridSearchCV, which lowered the test RMSE to about 1.95 and raised the R squared to about 0.41 which made my test fit much better than before. I tuned n_estimators and max_depth and min_samples_leaf with a 5 fold GridSearchCV. The max depth and min samples leaf are what affect how much the trees overfit while n_estimators controls how stable the predictions are. The hyperparameters that gave the best results ended up being 200 trees and max depth 10 and min samples leaf 1.
 
-
 ## Fairness Analysis
 
 In this case Group X was severe weather outages and Group Y was all other outages, and the metric is RMSE of the final model on the test set. Our null would be that the model is fair and its RMSE is the same for both groups any difference can be attributed to chance. While the alternative is that the RMSE is higher for severe weather outages. The test statistic is RMSE for severe weather minus RMSE for other outages. Using a permutation test with 5000 shuffles and at a .05 significance level. The observed gap was about -.71 and the p value was near 1 so I fail to reject the null. There was no evidence that the model was performing worse for severe weather outages instead it seemed to predict them better. The test sets were very simlar in size as well having 174 weather outages and 176 other.
+
 
 <iframe src="assets/fairness.html" width="800" height="600" frameborder="0"></iframe>
